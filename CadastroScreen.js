@@ -1,19 +1,20 @@
 import React, { useState } from "react";
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { View, TextInput, Text, TouchableOpacity, StyleSheet, Alert, Image } from "react-native";
 import { supabase } from "./lib/supabase";
 import { Picker } from "@react-native-picker/picker";
+
+// 1. Importação do Logo
+const Logo = require("./assets/logo2.png");
 
 export default function CadastroScreen({ navigation }) {
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
     const [nome, setNome] = useState("");
-    const [tipo, setTipo] = useState("Usuario");
+    const [tipo, setTipo] = useState("ONG"); // Definido como "ONG" por padrão
     const [msg, setMsg] = useState("");
 
     // O avatar padrao será usado quando o usuário não tiver um definido
     const DEFAULT_AVATAR_URL = "https://via.placeholder.com/150";
-
-    // Funções de imagem removidas, pois a foto será pedida na tela de perfil.
 
     async function registrar() {
         if (!nome || !email || !senha) {
@@ -28,7 +29,6 @@ export default function CadastroScreen({ navigation }) {
 
         if (authError) {
             setMsg(authError.message);
-            // Em caso de falha de autenticação (ex: senha fraca), não continuamos.
             return;
         }
 
@@ -41,24 +41,25 @@ export default function CadastroScreen({ navigation }) {
                         id: user.id,
                         name: nome,
                         type: tipo,
-                        avatar_url: DEFAULT_AVATAR_URL, // Define URL padrão ou null
+                        avatar_url: DEFAULT_AVATAR_URL, // Define URL padrão
                     },
                 ]);
 
                 setMsg("Cadastro feito com sucesso!");
-                // Redireciona o usuário (goBack é geralmente para voltar à tela anterior, que seria LoginScreen)
                 navigation.goBack(); 
             } catch (profileError) {
-                // Se a inserção do perfil falhar, logamos o erro.
                 console.error("Erro ao inserir perfil:", profileError);
                 setMsg("Cadastro feito, mas falha ao salvar perfil. Faça login.");
-                // Opcional: Aqui você pode querer deletar o usuário criado no auth se a inserção do perfil for crítica.
             }
         }
     }
 
     return (
         <View style={styles.container}>
+            
+            {/* 2. COMPONENTE DE IMAGEM DO LOGO */}
+            <Image source={Logo} style={styles.logo} resizeMode="contain" />
+            
             <Text style={styles.title}>Crie sua conta</Text>
 
             <TextInput
@@ -94,13 +95,10 @@ export default function CadastroScreen({ navigation }) {
                     onValueChange={(itemValue) => setTipo(itemValue)}
                     style={styles.picker}
                 >
-                    <Picker.Item label="Usuário Comum" value="Usuario" />
                     <Picker.Item label="ONG" value="ONG" />
                     <Picker.Item label="Voluntário" value="Voluntario" />
                 </Picker>
             </View>
-
-            {/* Componentes de foto removidos */}
 
             <TouchableOpacity style={styles.button} onPress={registrar}>
                 <Text style={styles.buttonText}>Registrar</Text>
@@ -113,6 +111,13 @@ export default function CadastroScreen({ navigation }) {
 
 const styles = StyleSheet.create({
     container: { flex: 1, padding: 20, justifyContent: "center", backgroundColor: "#fff" },
+    logo: { 
+        width: 150, 
+        height: 150, 
+        alignSelf: 'center', 
+        marginBottom: 10, 
+        marginTop: -50 // Ajuste para centralizar melhor na tela
+    },
     title: { fontSize: 26, fontWeight: "600", marginBottom: 25, textAlign: "center", color: "#333" },
     input: {
         borderWidth: 1,
